@@ -11,7 +11,7 @@ Use `context["code_dir"]` for files bundled with the plugin. Treat this director
 Managed plugins use their repository slug as the data identity. If a repository removes a plugin or a ZIP import replaces a managed plugin, Dispatcharr retains that identity when the plugin becomes unmanaged. Dispatcharr reserves `_uploads` inside `data_dir` for [file-field uploads](settings-fields.md).
 
 !!! info "Plugin files and data"
-    Dispatcharr creates `data_dir` when it builds an action or leadership context, not during discovery or import. It is a stable `_data/<canonical-plugin-id>/` directory for that plugin's mutable state. Do not assume it exists at module import time or in `Plugin.__init__`. Dispatcharr does not provide a generic static-asset directory or plugin HTTP routes. Read packaged assets from `code_dir`; use a root-level `logo.png` only for the plugin icon.
+    Dispatcharr creates `data_dir` when it builds an action or leadership context, not during discovery or import. It is a stable `_data/<canonical-plugin-id>/` directory for that plugin's mutable state. Do not assume it exists at module import time or in `Plugin.__init__`. Dispatcharr does not provide generic plugin HTTP routes or a static-asset directory. Read packaged assets from `code_dir`; use a root-level `logo.png` for the plugin icon. [Plugin pages](pages.md) have a separate, restricted source loader.
 
 ??? example "Store durable plugin state"
     ```python

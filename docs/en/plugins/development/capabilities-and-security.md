@@ -6,7 +6,7 @@
 
 ## Manifest structure
 
-A manifest is a JSON object. New plugins should declare `manifest_version: 1` or later.
+A manifest is a JSON object. New plugins should declare a supported `manifest_version`, preferably 2.
 
 ```json
 {
@@ -33,6 +33,8 @@ A manifest is a JSON object. New plugins should declare `manifest_version: 1` or
 | `capabilities` | Capability requests for manifest version 1 or later. |
 | `fields` | Settings-interface definitions. |
 | `actions` | Actions that users or events can run. |
+| `frontend` | Optional [plugin pages](pages.md). |
+| `dynamic_fields` | Opt in to rebuilding Python settings fields on plugin-list requests. |
 
 Other top-level keys are ignored by Dispatcharr. `fields`, `actions`, and `capabilities` must be JSON lists. Invalid list entries are discarded. If `plugin.json` is missing, unreadable, malformed, or its root value is not an object, Dispatcharr treats the plugin as legacy. A valid manifest that omits `manifest_version` is a version 0 manifest, not a legacy plugin.
 
@@ -62,12 +64,13 @@ This also applies when a repository installation replaces an enabled plugin prev
 
 Acknowledgement is an administrative approval step. It is not the same as runtime enforcement. Manifest version 2 or later runtime checks use the capabilities declared by the plugin, not the acknowledgement record.
 
-An action declared with `"async": true` automatically requests `background_tasks`, even when that capability is not explicitly listed.
+An action declared with `"async": true` automatically requests `background_tasks`. A frontend declaration on manifest version 1 or 2 automatically requests `plugin_frontend`.
 
 ## Available capabilities
 
 | Capability | Introduced | Removed | Declare when the plugin needs to | Example |
 | --- | --- | --- | --- | --- |
+| `plugin_frontend` | v1 |  | Provide sandboxed plugin pages. | Declare `frontend` in the manifest. |
 | `background_tasks` | v1 |  | Queue plugin work for later execution. | Start a long-running scan after returning to the user.<br>`context["dispatch_task"]("scan", {})` |
 | `persistent_service` | v1 |  | Run a leader-elected persistent service. | Start a host-managed service for the elected leader.<br>`context["start_service"](self._run_service)` |
 | `network_listener` | v1 |  | Bind or listen on a network socket. | Receive webhook requests on a local port.<br>`socket.bind(("0.0.0.0", 9000))` |
@@ -90,9 +93,9 @@ Removed capabilities will use a struck-through name and show their removal versi
 | --- | --- | --- | :---: | :---: | :---: |
 | v0 | Not set | Not set | <i data-lucide="square-x" style="color: red; width: 18px;"></i> | <i data-lucide="square-x" style="color: red; width: 18px;"></i> | <i data-lucide="square-x" style="color: red; width: 18px;"></i> |
 | v1 | 0.34.0 | Not set | <i data-lucide="square-check" style="color: limegreen; width: 18px;"></i> | <i data-lucide="square-check" style="color: limegreen; width: 18px;"></i> | <i data-lucide="square-x" style="color: red; width: 18px;"></i> |
-| v2 and later | 0.34.0 | Not set | <i data-lucide="square-check" style="color: limegreen; width: 18px;"></i> | <i data-lucide="square-check" style="color: limegreen; width: 18px;"></i> | <i data-lucide="square-check" style="color: limegreen; width: 18px;"></i> |
+| v2 | 0.34.0 | Not set | <i data-lucide="square-check" style="color: limegreen; width: 18px;"></i> | <i data-lucide="square-check" style="color: limegreen; width: 18px;"></i> | <i data-lucide="square-check" style="color: limegreen; width: 18px;"></i> |
 
-Version 0 includes manifests that omit `manifest_version`. Version 1 reads capability declarations and requires administrator acknowledgement before enablement, but does not apply runtime checks. Manifest version 2 or later is recommended for new plugins because it applies the supported checks below.
+Version 0 includes manifests that omit `manifest_version`. Version 1 reads capability declarations and requires administrator acknowledgement before enablement, but does not apply runtime checks. Version 2 is recommended for new plugins because it applies the supported checks below. Dispatcharr refuses to import or enable a plugin with an explicitly invalid or unsupported manifest version. Choose a version supported by the Dispatcharr instances your plugin targets; do not assume an unknown future version will work.
 
 ## Actions
 

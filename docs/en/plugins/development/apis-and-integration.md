@@ -39,7 +39,7 @@ For example, after copying a plugin directory, call the reload endpoint before l
 
 | Method and path | Purpose |
 | --- | --- |
-| `GET /api/plugins/plugins/` | List plugins. |
+| `GET /api/plugins/plugins/` | List plugins. Settings are omitted for non-administrators. |
 | `POST /api/plugins/plugins/reload/` | Reload discovery. |
 | `POST /api/plugins/plugins/import/` | Import a ZIP in the multipart `file` field. |
 | `POST /api/plugins/plugins/<key>/settings/` | Update settings using `{"settings": {...}}`. |

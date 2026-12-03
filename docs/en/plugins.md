@@ -25,6 +25,10 @@ When removing a plugin with saved data, Dispatcharr asks whether to keep that da
 
 Files uploaded through plugin settings survive updates and follow the keep-or-delete data choice when removing a plugin. Older uploads are not moved automatically and may need to be uploaded again after an update.
 
+Enabled plugins can provide pages in the sidebar for administrators after the plugin's page capability is approved. Pages are grouped by their declared category or under **Plugin Pages**.
+
+If Dispatcharr starts with `DISPATCHARR_SAFE_MODE` enabled, plugins are temporarily unavailable without changing their saved settings or enabled state. Remove the setting and restart Dispatcharr to resume normal plugin loading.
+
 ## Find Plugins
 
 Open **Find Plugins** to browse available plugins from configured repositories. The official Dispatcharr plugin repository is configured by default.
@@ -42,6 +46,7 @@ Use the plugin-development documentation to build, test, package, and publish a 
 - [Plugin development quick start](plugins/development/quick-start.md)
 - [Plugin manifest and capabilities](plugins/development/capabilities-and-security.md)
 - [Plugin settings fields](plugins/development/settings-fields.md)
+- [Plugin pages](plugins/development/pages.md)
 - [Runtime, events, and background work](plugins/development/runtime-and-events.md)
 - [Plugin storage and lifecycle](plugins/development/storage-and-lifecycle.md)
 - [Persistent plugin services](plugins/development/persistent-services.md)

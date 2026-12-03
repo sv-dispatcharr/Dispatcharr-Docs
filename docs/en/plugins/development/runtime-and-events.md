@@ -75,7 +75,7 @@ return {
 }
 ```
 
-Use `"ui"` to fetch current plugin metadata and settings without rebuilding discovery-time `get_fields` values. Use `"plugin"` to reload the plugin on the worker after the action returns, rebuild its fields, and refresh connected clients. The backend performs the reload even if the browser disconnects. Other workers pick up the reload on their next discovery.
+Use `"ui"` to fetch current plugin metadata and settings. It rebuilds `get_fields` only when the plugin opts in with `"dynamic_fields": true`; otherwise discovery-time fields are retained. Use `"plugin"` to reload the plugin on the worker after the action returns, rebuild its fields, and refresh connected clients. The backend performs the reload even if the browser disconnects. Other workers pick up the reload on their next discovery.
 
 Refreshes preserve unsaved edits to individual settings over the newly fetched values. If both the user and server changed the same setting, the unsaved edit takes precedence until saved or discarded.
 
