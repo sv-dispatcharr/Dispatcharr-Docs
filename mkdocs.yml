@@ -211,6 +211,7 @@ nav:
       - Quick start: plugins/development/quick-start.md
       - Manifest & capabilities: plugins/development/capabilities-and-security.md
       - Settings fields: plugins/development/settings-fields.md
+      - Plugin pages: plugins/development/pages.md
       - Runtime & events: plugins/development/runtime-and-events.md
       - Storage & lifecycle: plugins/development/storage-and-lifecycle.md
       - Persistent services: plugins/development/persistent-services.md

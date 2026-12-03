@@ -98,6 +98,8 @@ class Plugin:
                  "default": saved_name}]
 ```
 
-The discovery context contains `settings`, `data_dir`, `code_dir`, `logger`, and `dispatcharr`. `settings` contains saved values before field defaults are merged, and `data_dir` may not exist yet. `get_fields` takes precedence over the class's `fields` attribute; an empty result falls back to manifest fields. Fields are rebuilt on discovery or reload, not automatically when a catalog changes. While the plugin is disabled, Dispatcharr uses the manifest fields without importing its code.
+The discovery context contains `settings`, `data_dir`, `code_dir`, `logger`, and `dispatcharr`. `settings` contains saved values before field defaults are merged, and `data_dir` may not exist yet. `get_fields` takes precedence over the class's `fields` attribute; an empty result falls back to manifest fields. While the plugin is disabled, Dispatcharr uses the manifest fields without importing its code.
+
+By default, fields are rebuilt on discovery or reload, not automatically when a catalog changes. Set `"dynamic_fields": true` in `plugin.json` to also rebuild fields on plugin-list requests for an enabled, loaded plugin with `get_fields`. Keep the method fast and safe to call repeatedly: it runs in the process serving the request. If rebuilding fails or yields no usable fields, Dispatcharr uses the discovery-time fields. A successful action can request a `ui` refresh to update the list without restarting the plugin or its services.
 
 See [Watched directories](storage-and-lifecycle.md#watched-directories) for the filesystem helpers available during discovery.

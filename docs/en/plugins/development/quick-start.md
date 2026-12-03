@@ -56,7 +56,7 @@ Create `data/plugins/my-plugin/plugin.json`:
 }
 ```
 
-New plugins should declare `manifest_version: 1` or later. Manifest version 2 or later is recommended because it enables Dispatcharr's supported runtime capability checks. This example needs no additional capabilities.
+New plugins should declare a supported manifest version. Version 2 is recommended because it enables Dispatcharr's supported runtime capability checks. This example needs no additional capabilities.
 
 ??? info "Why use a manifest?"
     Dispatcharr can read a valid manifest while the plugin is disabled, so it can display metadata, settings, actions, and capability requests without importing plugin code.
@@ -102,4 +102,5 @@ New plugins are disabled by default. Plugins that declare capabilities must be a
 
 - Define settings in [Plugin settings fields](settings-fields.md), and review actions and manifest versions in [Plugin manifest and capabilities](capabilities-and-security.md).
 - Learn about events and long-running work in [Runtime, events, and background work](runtime-and-events.md), and durable data in [Plugin storage and lifecycle](storage-and-lifecycle.md).
+- Add an optional interface with [plugin pages](pages.md).
 - Validate and package the plugin in [Test and package a plugin](testing-and-packaging.md).

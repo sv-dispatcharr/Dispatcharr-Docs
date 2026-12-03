@@ -20,6 +20,7 @@ Use this checklist before packaging:
 8. Restart Dispatcharr and confirm durable data is read from `context["data_dir"]`.
 9. If the plugin uses file fields, test upload persistence across updates and the uninstall data choice. Check whether older uploads stored in the plugin code directory need to be uploaded again.
 10. If the plugin uses socket context managers, test cleanup on normal and exceptional exits and verify that network operations require the appropriate capabilities.
+11. If it provides pages, test capability approval, navigation, commands, actions, and the packaged JSX modules. See [Plugin pages](pages.md).
 
 Dispatcharr's own `python manage.py test` suite validates Dispatcharr. Plugin authors should maintain tests appropriate to their own code and dependencies.
 
