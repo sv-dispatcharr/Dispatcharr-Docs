@@ -79,6 +79,7 @@ Mantine overlays and floating controls are confined to the frame. Test menus and
 | `ui.request(command, params)` | Send a synchronous command to `handle_ui_request`. Parameters must be a JSON object. Returns `{success, result}` or `{success: false, error}`. Commands need no action declaration. |
 | `ui.runAction(action, params)` | Run a declared plugin action. The response contains a result, an async task ID, or an error. |
 | `ui.getTask(taskId)` | Look up an existing task in this plugin's history. Returns the record or `null`; history can expire, be evicted, or be unavailable. It does not cancel or subscribe to a task. |
+| `ui.loadImage(source)` | Load a configured Dispatcharr logo or public remote image and return a raster data URL for an `<img>` element. See [Images](#images). |
 | `ui.downloadFile(filename, content, options)` | Request a browser download through the host. `content` is a string; `options.encoding` is `utf8` by default or `base64` for binary data. `options.mimeType` defaults to `application/octet-stream`. Returns a promise. |
 | `ui.notify({message, title, color})` | Show a host notification. `message` is required; supported values are strings. Returns a promise. |
 
@@ -93,6 +94,21 @@ await ui.downloadFile('status.json', JSON.stringify({ ready: true }), {
 ```
 
 Use a short, read-only command for snapshots. For periodic refresh, schedule the next browser timer after the prior request completes, stop it on unmount, and choose a reasonable interval. Even sequential retries can overlap on the worker after a timeout. For long-running work, start a declared async action once with `ui.runAction()` and look up its task ID with `ui.getTask()`. Do not poll by repeatedly starting the action. Alternatively, a command handler can use `context["dispatch_task"]` for a declared action and return the task ID; manifest version 2 requires `background_tasks` for that helper.
+
+## Images
+
+Use `ui.loadImage` to load artwork without giving the frame direct network access. Pass `{type: 'logo', id: 123}` for a configured Dispatcharr logo, or `{type: 'url', url: 'https://example.com/image.png'}` for public remote artwork. The returned promise resolves to a data URL suitable for an image's `src`.
+
+```jsx
+try {
+  const src = await ui.loadImage({ type: 'logo', id: 123 });
+  // Store src in component state and render it as <img src={src} alt="..." />.
+} catch (error) {
+  // Render a fallback when the image is unavailable.
+}
+```
+
+Only PNG, JPEG, GIF, and WebP images up to 1 MiB are accepted. SVG and other formats are rejected. URL sources must use HTTP or HTTPS, cannot contain credentials, and cannot resolve to private or other non-global addresses. Each redirect is checked again. Logo IDs use Dispatcharr's existing logo proxy and can resolve configured local artwork. Catch failures and render a fallback; do not insert image data as HTML.
 
 ## Security
 
