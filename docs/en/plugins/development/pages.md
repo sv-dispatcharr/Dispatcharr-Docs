@@ -83,6 +83,32 @@ Mantine overlays and floating controls are confined to the frame. Test menus and
 | `ui.downloadFile(filename, content, options)` | Request a browser download through the host. `content` is a string; `options.encoding` is `utf8` by default or `base64` for binary data. `options.mimeType` defaults to `application/octet-stream`. Returns a promise. |
 | `ui.notify({message, title, color})` | Show a host notification. `message` is required; supported values are strings. Returns a promise. |
 
+All bridge methods return promises. `ui.request` and `ui.runAction` normally resolve to a response object even when the backend reports an error, so check `response.success`. Invalid bridge requests and transport failures can also reject, so use `try`/`catch`. Both methods default omitted `params` to `{}`. A command must be a nonempty string of at most 128 characters; its parameters must be an object.
+
+`ui.runAction` accepts an action ID declared by the plugin. An awaited action returns its value in `response.result`. An async action or a self-dispatched action can instead return `response.status === "started"` and `response.task_id`. `ui.getTask(taskId)` returns a history record with fields such as `status`, `percent`, `message`, `result`, and `error`, or `null` if no record is available. A missing record can also mean history is unavailable; it is not proof that the work stopped.
+
+For example, start an action once and inspect the returned task without dispatching it again:
+
+```jsx
+async function startSync(ui) {
+  try {
+    const response = await ui.runAction('sync', { full: true });
+    if (!response.success) throw new Error(response.error || 'Sync failed');
+
+    if (response.status === 'started' && response.task_id) {
+      const task = await ui.getTask(response.task_id);
+      return task || { status: 'unknown', task_id: response.task_id };
+    }
+    return response.result;
+  } catch (error) {
+    await ui.notify({ title: 'Sync failed', message: error.message, color: 'red' });
+    return null;
+  }
+}
+```
+
+The `sync` action must be declared by the plugin. A newly queued task may not yet appear in history. If displaying ongoing progress, repeat only `getTask` at a reasonable interval and stop polling when the component unmounts or the task finishes.
+
 Commands require an enabled plugin, administrator authentication, and acknowledged `plugin_frontend`. They run on the plugins worker with the normal capability context, but do not create action history or task events. Validate every command and its parameters. A handler's `ValueError` message is returned to the page, limited to 1,000 characters, so do not include secrets in it. Command requests and responses are limited to 64 MiB each. A timeout does not cancel work already running.
 
 For downloads, filenames must start with an ASCII letter or digit and contain at most 200 ASCII letters, digits, spaces, underscores, hyphens, or periods. Path separators are not allowed. Downloads and their bridge messages are limited to 64 MiB; encoding and message overhead reduce the content that fits, particularly for base64. This method does not grant access to host files. To read a file selected by the user, use a browser file input.

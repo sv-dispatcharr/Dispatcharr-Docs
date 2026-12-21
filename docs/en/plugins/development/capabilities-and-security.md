@@ -82,7 +82,7 @@ An action declared with `"async": true` automatically requests `background_tasks
 | `user_data` | v1 |  | Declare intended access to user-related data. | No stable plugin API is currently available.<br>`# Do not rely on this as an access grant` |
 | `external_dependencies` | v1 |  | Declare an external software or service dependency. | Check that a required tool is present.<br>`shutil.which("ffmpeg")` |
 
-Unknown capability names are preserved and shown to administrators as custom capabilities. Use a known capability whenever it accurately describes the access you need.
+Unknown capability names are preserved and shown to administrators as custom capabilities, with a warning that the plugin may not load correctly. They do not grant a known capability. Use a known capability whenever it accurately describes the access you need.
 
 Removed capabilities will use a struck-through name and show their removal version in this table.
 
@@ -135,7 +135,7 @@ For manifest version 2 or later, Dispatcharr applies best-effort checks to suppo
 
 | Capability | Supported guarded behavior |
 | --- | --- |
-| `background_tasks` | `context["dispatch_task"]`. |
+| `background_tasks` | `context["dispatch_task"]` and `context["dispatch_scheduled_task"]`. |
 | `persistent_service` | Leader hooks. |
 | `celery_dispatch` | `context["dispatch_internal_task"]`, in addition to the internal-task allowlist. |
 | `network_listener` | Selected socket bind and listen operations. |
